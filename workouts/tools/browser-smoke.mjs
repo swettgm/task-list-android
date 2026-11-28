@@ -41,9 +41,14 @@ try{
  check(manualRest.active===null&&manualRest.restDurationMs===manualRest.settings.rest*1000&&
   await page.getByRole('button',{name:'Rest controls',exact:true}).isVisible()&&await dialog().count()===0,
   'The stopwatch starts the default countdown directly with no active workout');
- await page.getByRole('button',{name:'End rest timer',exact:true}).click();
- check((await state()).restEndAt===0&&!(await page.getByRole('button',{name:'Rest controls',exact:true}).isVisible()),
-  'Tapping the stopwatch again ends and hides the timer');
+ await page.getByRole('button',{name:'Hide rest timer',exact:true}).click();
+ check((await state()).restEndAt===manualRest.restEndAt&&!(await page.getByRole('button',{name:'Rest controls',exact:true}).isVisible()),
+  'Hiding the timer with the stopwatch keeps its deadline');
+ await page.getByRole('button',{name:'Show rest timer',exact:true}).click();
+ check((await state()).restEndAt===manualRest.restEndAt&&await page.getByRole('button',{name:'Rest controls',exact:true}).isVisible(),
+  'The stopwatch brings back the running countdown');
+ await page.getByRole('button',{name:'Rest controls',exact:true}).click();
+ await dialog().getByRole('button',{name:'Skip rest',exact:true}).click();
  check(await page.getByLabel('Spotify player').isVisible(),'Compact Spotify player uses the app layout');
  check(await page.locator('#spotify').evaluate(bar=>
   [bar,...bar.querySelectorAll('button, span')].every(part=>getComputedStyle(part).webkitTapHighlightColor==='rgba(0, 0, 0, 0)')&&

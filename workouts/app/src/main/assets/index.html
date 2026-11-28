@@ -1444,6 +1444,7 @@ function settingsChangelog(){
  const changelog=el('details','settings-changelog');
  changelog.append(disclosureSummary('Changelog'));
  const releases=[
+  ['1.0.61',['The stopwatch hides and restores a running rest timer without losing its remaining time. Tap it after expiry to start a fresh timer.']],
   ['1.0.60',['Music titles and artist names that nearly fit stay still and display in full.']],
   ['1.0.59',['The music marquee scrolls slightly faster and clears the left edge before each loop returns to the start.']],
   ['1.0.58',['Synchronized the Spotify marquee and smoothed the edge fade. Play and pause update on tap, and the stopwatch toggles the rest timer.','Kept the background gradient anchored while the keyboard is open.']],
@@ -1778,7 +1779,7 @@ function tick(){
   $('elapsed').textContent=duration(Date.now()-state.active.startedAt)+' · '+percent+'%';
  }
  const end=state.restEndAt,delta=end-Date.now(),remaining=Math.max(0,delta);
- $('start-rest').setAttribute('aria-label',end&&!state.restDismissed?'End rest timer':'Start rest timer');
+ $('start-rest').setAttribute('aria-label',delta<=0?'Start rest timer':state.restDismissed?'Show rest timer':'Hide rest timer');
  $('rest').hidden=!end||state.restDismissed||(!state.active&&!state.restSource?.manual)||state.settings.floatingTimer===false||settingsOpen||nativeOverlayVisible;
  const label=remainingText(delta);
  $('rest-time').textContent=label;
@@ -2063,7 +2064,7 @@ $('add-routine').onclick=()=>{haptic();newRoutine();};
 $('start-rest').append(icon('stopwatch'));
 $('start-rest').onclick=()=>{
  if(save(next=>{
-  if(next.restEndAt&&!next.restDismissed)clearRest(next);
+  if(next.restEndAt>Date.now())next.restDismissed=!next.restDismissed;
   else startRest(next,next.settings.rest||settingsDefault().rest,{manual:true});
  })){haptic();tick();}
 };
