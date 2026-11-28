@@ -4,11 +4,17 @@ Download [Tasks 0.100.14](https://github.com/swettgm/task-list-android/raw/refs/
 
 Choose Monthly under Repeat to schedule a task for a day of the month. Settings → Task visibility lets you pick weekdays when tasks are visible all day.
 
+Done, Moved, Hidden, and Trash share a row at the bottom of Today. Moved lists each reschedule from today and counts each change, including return moves. The arrow points from the source date to the destination, with the earlier date on the left. Task cards keep the gap above the action buttons and tighten the spacing below titles and between wrapped lines to match it visually. In Hold and drag mode, a long press anywhere on the task card picks it up. Do tomorrow has more space below the inline time control.
+
+Tasks moved to an earlier date appear as overdue in Today once the new date passes.
+
+Overdue tasks from the previous day show **Yesterday**. Completed and Trash show today’s counts when greater than zero. Task and project editors close on confirmation, with local saves and Google sync running in the background. Windows shows the time of its last successful Google sync.
+
 Task editors now use rounded square label tiles with icons and names. Selected labels and priority buttons have white outlined glows; the visible priority radio circles are removed. Widget Quick add has the same larger label choices.
 
 Successful swipes between Today and Upcoming give the same short haptic pulse as Relationship Manager. Short or cancelled swipes stay silent.
 
-A subtle red badge beside the date shows the active-project count and disappears at zero. Completed and deleted projects are excluded.
+The task summary shows the active-project count when it is greater than zero. Completed and deleted projects are excluded.
 
 Settings → Task ordering now offers Hold and drag alongside the existing arrows. Hold a task for 380ms to lift its full card, then drag vertically while the other cards move aside around its drop space, matching Relationship Manager. Priority changes, urgent ordering, saved positions, cancelled drags and failed-save recovery are preserved. The Weekend shortcut always chooses the next Friday strictly after today, including when used on Friday, Saturday or Sunday.
 
@@ -26,17 +32,19 @@ Upcoming and reminders follow the selected dates and weekdays. Today and the wid
 
 The persistent in-progress notification now has a Complete action. It completes a single active task directly, or lets you choose a task when several are active. The task list, history and widget share the completion.
 
-Upcoming uses actual occurrence dates: Sunday-only repeats stay on Sunday, and Saturday–Sunday repeats appear under those days rather than Friday. Future editors retain the selected date and weekdays. The app remembers your last Today/Upcoming tab. Upcoming includes tasks with a future reveal time; Today’s Hidden button temporarily reveals them with a white outline. The app’s empty-list messages are left-aligned. The widget centers the visible text and flower together using its current width, with a wider, shorter default size for new widgets. The launcher controls the outer grid placement; existing widgets can be resized with its handles.
+Upcoming uses actual occurrence dates: Sunday-only repeats stay on Sunday, and Saturday–Sunday repeats appear under those days rather than Friday. Future editors retain the selected date and weekdays. Minimizing preserves your tab. A fresh launch opens Today. Upcoming includes tasks with a future reveal time; Today’s Hidden button temporarily reveals them with a white outline. The app’s empty-list messages are left-aligned. The widget centers the visible text and flower together using its current width, with a wider, shorter default size for new widgets. The launcher controls the outer grid placement; existing widgets can be resized with its handles.
 
-Download the [Windows installer 0.91.0](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Tasks-Setup-v0.91.0.exe). Windows now supports adding and editing tasks, Today/Upcoming, projects, priorities, labels, repeat schedules, notes, checklists, completion/progress, rescheduling, ordering and theme settings. A new PC works offline immediately with an empty list and history; pairing preserves tasks already created on the PC. The main Add task plus button is now borderless, with its size and fill unchanged.
+Download the [Windows installer 0.100.3](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Tasks-Setup-v0.100.3.exe). Windows now supports adding and editing tasks, Today/Upcoming, projects, priorities, labels, repeat schedules, notes, checklists, completion/progress, rescheduling, ordering and theme settings. A new PC works offline immediately with an empty list and history; pairing preserves tasks already created on the PC. The main Add task plus button is now borderless, with its size and fill unchanged.
 
 For cloud sync, update and open your current phone first. An already connected phone uses its current task list as the initial corrected cloud list. If prompted, choose Use this phone’s tasks. Wait for Settings → Google sync to say Synced with Google. Other clients restore that cloud list on first sign-in instead of merging in an old local list; a private local backup is made before replacement. Later edits and deletions synchronize both ways.
 
 Windows also needs its Google Desktop client configuration. In [Google Cloud → Clients](https://console.cloud.google.com/auth/clients), select Tasks and download the JSON for the Desktop app client. In Windows Tasks, use Settings → Google sync → Set up Google to import that file locally, then sign into the same account as the phone. Configuration and refresh tokens are protected with Windows user encryption. The connected account row shows email, status, Sync now and an × to remove the account. [Setup and restore details](docs/GOOGLE-SIGN-IN-SETUP.md).
 
+On Windows, a warning triangle beside the last successful Google sync time flags a failed attempt or a sync older than one hour. Hover over the triangle for the reason.
+
 The home-screen Refresh button requests Google sync on Android and Windows, just like Sync now in Settings. It also refreshes local tasks. Windows saves pending window edits before requesting cloud sync; the home page reports the sync result or a connection/setup issue. Without a Google account, local refresh still works.
 
-Local QR pairing remains available under Settings → Local pairing. Keep both apps open on the same Wi-Fi for LAN sync. Google sync runs while the Android app is in the foreground and while the PC background process is running; local edits remain saved during outages. [Portable Windows executable](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Tasks-PC-v0.91.0.exe) · [Windows instructions](desktop/USING-TASKS-PC.txt).
+Local QR pairing remains available under Settings → Local pairing. Keep both apps open on the same Wi-Fi for LAN sync. Google sync runs after task edits and periodically in the background on Android and Windows; local edits remain saved during outages. [Portable Windows executable](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Tasks-PC-v0.100.3.exe) · [Windows instructions](desktop/USING-TASKS-PC.txt).
 
 The per-user installer, application identity and taskbar pinning remain stable. Updates and uninstall preserve personal task data and account/pairing files under `%LOCALAPPDATA%\Tasks`. [Installer verification](docs/WINDOWS-INSTALLER-VALIDATION.md) · [Taskbar verification](docs/WINDOWS-TASKBAR-VALIDATION.md).
 
@@ -112,16 +120,16 @@ For each release, add the newest entry to `app/src/main/assets/changelog.json`, 
 
 ## Route Notes
 
-[Download Route Notes 1.0.21](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Route-Notes-v1.0.21.apk), a separate lightweight offline Android app for G200–G600 route notes. [Project and features](route-manager/README.md). Installs alongside Tasks with its own saved data and no widget.
+[Download Route Notes 1.0.27](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Route-Notes-v1.0.27.apk), a separate lightweight offline Android app for G200–G600 route notes. [Project and features](route-manager/README.md). Installs alongside Tasks with its own saved data and no widget.
 
 ## Meditation
 
-[Download Meditation 1.0.16](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Meditation-v1.0.16.apk), a separate simple meditation timer with the same theme. Choose a duration and countdown, with an interval bell slider from Off to 5 bells and independent sounds/vibrations. Settings also offers color wheels, gradients, private image backgrounds and looping noise, rain or custom audio. The main screen shows just the timer, Start and a small Settings icon. Duration, sounds, vibration cues and changelog are in Settings. [Details](meditation/README.md).
+[Download Meditation 1.0.22](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Meditation-v1.0.22.apk), a separate simple meditation timer with the same theme. Choose a duration and countdown, with an interval bell slider from Off to 5 bells and independent sounds/vibrations. Settings also offers color wheels, gradients, private image backgrounds and looping noise, rain or custom audio. The main screen shows just the timer, Start and a small Settings icon. Duration, sounds, vibration cues and changelog are in Settings. [Details](meditation/README.md).
 
 ## Habits
 
-Download [Habits 1.0.7](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Habits-v1.0.7.apk). A separate, offline habit app with a resizable home-screen widget matching Tasks. Add habits in the app, then use Add widget or the launcher’s Widgets menu. Seven days span two past days, today and four upcoming days. Double tap a widget circle to cycle unmarked → X → check → unmarked; single taps leave it unchanged. Today and past days are editable; future days are read-only until their date arrives. Saved marks stay attached to their dates. Habit names remain visible with the earlier spacing. The widget shows weekday abbreviations for other days, only a dot for today, and no title or action buttons. Manage habits and widget settings in the app. [Details](habits/README.md).
+Download [Habits 1.0.9](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Habits-v1.0.9.apk). A separate, offline habit app with a resizable home-screen widget matching Tasks. Add habits in the app, then use Add widget or the launcher’s Widgets menu. Seven days span two past days, today and four upcoming days. Double tap a widget circle to cycle unmarked → X → check → unmarked; single taps leave it unchanged. Today and past days are editable; future days are read-only until their date arrives. Saved marks stay attached to their dates. Habit names remain visible with the earlier spacing. The widget shows weekday abbreviations for other days, only a dot for today, and no title or action buttons. Manage habits and widget settings in the app. [Details](habits/README.md).
 
 ## Relationship Manager
 
-[Download RM 1.0.17](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Relationship-Manager-v1.0.17.apk), a separate Android app with linked phone contacts, Friends/Family and Interests pages, tags, notes and recurring reach-out reminders. [Project details](crm/README.md) and [validation](crm/VALIDATION.md).
+[Download RM 1.0.24](https://github.com/swettgm/task-list-android/raw/refs/heads/main/downloads/Relationship-Manager-v1.0.24.apk), a separate Android app with linked phone contacts, Friends/Family and Interests pages, tags, notes and recurring reach-out reminders. [Project details](crm/README.md) and [validation](crm/VALIDATION.md).
