@@ -146,6 +146,18 @@ try{
   const copy=line.closest('#spotify-open').getBoundingClientRect(),row=line.parentElement.getBoundingClientRect();
   return row.bottom<=copy.bottom&&line.clientHeight>=16;
  }),'The artist line fits inside the bar with enough space for descenders');
+ await page.evaluate(()=>{
+  qa.music.title='Hearing Blue';qa.music.artist='Little Tybee';Workouts.refresh();
+  const row=document.querySelector('#spotify-title');
+  row.style.width=(row.firstElementChild.offsetWidth-3)+'px';
+  Workouts.refresh();
+ });
+ check(await page.locator('#spotify-title .spotify-line').evaluate(line=>{
+  const row=line.parentElement;
+  return line.offsetWidth>row.clientWidth&&line.getBoundingClientRect().right<=row.getBoundingClientRect().right&&
+   line.getAnimations().length===0&&getComputedStyle(row).maskImage==='none';
+ }),'Hearing Blue stays fully visible and still when it is a few pixels wider than the music label area');
+ await page.locator('#spotify-title').evaluate(row=>{row.style.removeProperty('width');Workouts.refresh();});
  for(const [name,reps,weight] of [['Barbell Curl','8, 8, 8',45],['Front/Lateral Raise','10, 10, 10',10],['Deadlift','5, 5, 5',275],['Bench Press','5, 5, 5',165],['Leg Extension','6, 8, 10',50],['Leg Curl','6, 8, 10',65]]){
   await page.getByRole('button',{name:'Edit Workout A',exact:true}).click();
   await dialog().getByRole('button',{name:'Add exercise',exact:true}).click();

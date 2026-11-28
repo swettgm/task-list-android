@@ -34,10 +34,11 @@ body.has-player{padding-bottom:104px}
 #spotify-artist{font-size:12px;font-weight:600;opacity:.8;padding-bottom:1px}#spotify-copy{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.spotify,.spotify button{touch-action:pan-y}
 #spotify-copy>span{width:100%;text-overflow:clip}
 #spotify-copy .spotify-line{position:relative;display:block;width:max-content;max-width:none;overflow:visible}
+#spotify-copy .spotify-line[data-fit]{transform:scaleX(var(--spotify-fit));transform-origin:left center}
 #spotify-copy .spotify-line[data-repeat]::after{content:attr(data-repeat) / "";position:absolute;top:0;left:var(--repeat-offset)}
 @property --spotify-left-fade{syntax:'<length>';inherits:false;initial-value:0px}
 #spotify-copy .marquee{mask-image:linear-gradient(to right,transparent,#000 var(--spotify-left-fade),#000 calc(100% - 10px),transparent)}
-@media(prefers-reduced-motion:reduce){#spotify-copy>span{text-overflow:ellipsis}#spotify-copy .spotify-line{display:inline}}
+@media(prefers-reduced-motion:reduce){#spotify-copy>span{text-overflow:ellipsis}#spotify-copy .spotify-line:not([data-fit]){display:inline}}
 .spotify-art{display:grid;place-items:center;flex:0 0 var(--art-size);width:var(--art-size);height:var(--art-size);border-radius:10px;overflow:hidden;background:var(--surface)}
 .spotify-art img{width:100%;height:100%;object-fit:cover}
 .spotify-art svg{width:27px;height:27px}
@@ -1443,6 +1444,7 @@ function settingsChangelog(){
  const changelog=el('details','settings-changelog');
  changelog.append(disclosureSummary('Changelog'));
  const releases=[
+  ['1.0.60',['Music titles and artist names that nearly fit stay still and display in full.']],
   ['1.0.59',['The music marquee scrolls slightly faster and clears the left edge before each loop returns to the start.']],
   ['1.0.58',['Synchronized the Spotify marquee and smoothed the edge fade. Play and pause update on tap, and the stopwatch toggles the rest timer.','Kept the background gradient anchored while the keyboard is open.']],
   ['1.0.57',['The music marquee pauses longer with a crisp left edge and restarts both lines when the song changes.']],
@@ -1902,7 +1904,14 @@ function layoutSpotifyMarquee(){
  const widths=spotifyLines.map(line=>{
   const available=line.row.clientWidth;
   const width=line.text.offsetWidth;
-  return available>0&&width>available&&!spotifyReducedMotion.matches?width:0;
+  const overflows=available>0&&width>available;
+  const scale=overflows?(available-.5)/width:1;
+  const fits=overflows&&scale>=.92;
+  if(fits){
+   line.text.dataset.fit='';
+   line.text.style.setProperty('--spotify-fit',String(scale));
+  }else delete line.text.dataset.fit;
+  return overflows&&!fits&&!spotifyReducedMotion.matches?width:0;
  });
  if(spotifyLines.every((line,index)=>line.length===widths[index]))return;
  const pause=2400,fadeTime=400,offset=Math.max(...widths)+36,speed=18,duration=pause+offset*1000/speed;
