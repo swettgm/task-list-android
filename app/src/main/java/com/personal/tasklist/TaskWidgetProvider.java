@@ -155,7 +155,7 @@ public final class TaskWidgetProvider extends AppWidgetProvider {
             // Future occurrences never show early; unfinished past occurrences carry over.
             try{if(LocalDate.parse(chosenDate).isAfter(today))continue;}catch(RuntimeException invalid){continue;}
             org.json.JSONObject visibilityTask=definition==null?source:definition;
-            if(!includeHidden&&!TaskStore.IN_PROGRESS.equals(task.status)&&!TaskVisibility.visible(visibilityTask,chosenDate,nowMillis))continue;
+            if(!includeHidden&&!TaskVisibility.alwaysShow(state,today)&&!TaskStore.IN_PROGRESS.equals(task.status)&&!TaskVisibility.visible(visibilityTask,chosenDate,nowMillis))continue;
             result.add(task);
         }
         result.sort((a,b)->TaskOrdering.compare(a,b,state));

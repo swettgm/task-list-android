@@ -26,7 +26,17 @@ final class ReminderPlanner {
                 switch(unit){
                     case "day":return ChronoUnit.DAYS.between(start,date)%amount==0&&(days==null||days.length()==0||selected(days,date));
                     case "week":difference=ChronoUnit.WEEKS.between(start.minusDays(start.getDayOfWeek().getValue()-1),date.minusDays(date.getDayOfWeek().getValue()-1));return difference%amount==0&&(days!=null&&days.length()>0?selected(days,date):date.getDayOfWeek()==start.getDayOfWeek());
-                    case "month":difference=(date.getYear()-start.getYear())*12L+date.getMonthValue()-start.getMonthValue();return difference%amount==0&&date.getDayOfMonth()==Math.min(start.getDayOfMonth(),date.lengthOfMonth());
+                    case "month":
+                        int monthDay=start.getDayOfMonth();
+                        if(repeat.has("monthDay")){
+                            Object raw=repeat.opt("monthDay");
+                            if(!(raw instanceof Number))return false;
+                            double value=((Number)raw).doubleValue();
+                            if(value<1||value>31||value!=Math.floor(value))return false;
+                            monthDay=(int)value;
+                        }
+                        difference=(date.getYear()-start.getYear())*12L+date.getMonthValue()-start.getMonthValue();
+                        return difference%amount==0&&date.getDayOfMonth()==Math.min(monthDay,date.lengthOfMonth());
                     case "year":return (date.getYear()-start.getYear())%amount==0&&date.getMonth()==start.getMonth()&&date.getDayOfMonth()==Math.min(start.getDayOfMonth(),date.lengthOfMonth());
                     default:return false;
                 }

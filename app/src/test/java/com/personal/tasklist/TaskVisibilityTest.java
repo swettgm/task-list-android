@@ -29,6 +29,17 @@ public class TaskVisibilityTest {
     @Test public void repeatingVisibilityIgnoresLegacyMovesAndKeepsSelectedDates()throws Exception{
         JSONObject a=task("repeat","12:00 PM",30);a.remove("due");a.put("repeat",new JSONObject().put("start",date).put("unit","day").put("amount",1));JSONObject state=new JSONObject().put("movedTo",new JSONObject().put("repeat:"+date,LocalDate.parse(date).plusDays(2).toString()));long current=LocalDate.parse(date).atTime(11,30).atZone(ReminderPlanner.ZONE).toInstant().toEpochMilli();assertEquals(current,TaskVisibility.next(new JSONArray().put(a),state,now));state.put("completed",new JSONObject().put("repeat:"+date,true));assertEquals(LocalDate.parse(date).plusDays(1).atTime(11,30).atZone(ReminderPlanner.ZONE).toInstant().toEpochMilli(),TaskVisibility.next(new JSONArray().put(a),state,now));
     }
+    @Test public void anAlwaysShowDayRevealsTimedTasksInTheWidget()throws Exception{
+        JSONObject task=task("weekday","12:00 PM",0);
+        JSONObject state=new JSONObject().put("customTasks",new JSONArray().put(task)).put("alwaysShowWeekdays",new JSONArray().put(4));
+        store.writeState(state.toString());
+        store.updateSnapshot(new JSONArray().put(record(task)).toString());
+        assertTrue(TaskWidgetProvider.todayTasks(context,"","",now).isEmpty());
+        state.put("alwaysShowWeekdays",new JSONArray().put(3));
+        store.writeState(state.toString());
+        assertEquals(1,TaskWidgetProvider.todayTasks(context,"","",now).size());
+        assertEquals(0,TaskVisibility.next(new JSONArray().put(task),state,now));
+    }
     @Test public void invalidSettingsAndCompletedTasksDoNotArmVisibilityAlarms()throws Exception{
         JSONObject a=task("invalid","Any time",30);assertTrue(TaskVisibility.visible(a,date,0));a.put("time","12:00 PM").put("showBeforeMinutes",-1);assertTrue(TaskVisibility.visible(a,date,0));a.put("showBeforeMinutes",.5);assertTrue(TaskVisibility.visible(a,date,0));a.put("showBeforeMinutes",0);JSONObject state=new JSONObject().put("customTasks",new JSONArray().put(a)).put("completed",new JSONObject().put("invalid:"+date,true));store.writeState(state.toString());assertEquals(ZonedDateTime.now(ReminderPlanner.ZONE).toLocalDate().plusDays(1).atStartOfDay(ReminderPlanner.ZONE).toInstant().toEpochMilli(),TaskReminders.prefs(context).getLong("visibilityAt",-1));a.remove("showBeforeMinutes");state.put("customTasks",new JSONArray().put(a));store.writeState(state.toString());assertEquals(ZonedDateTime.now(ReminderPlanner.ZONE).toLocalDate().plusDays(1).atStartOfDay(ReminderPlanner.ZONE).toInstant().toEpochMilli(),TaskReminders.prefs(context).getLong("visibilityAt",-1));assertEquals("You’re all done! Get some rest. 🪻",TaskWidgetProvider.emptyMessage(context,"","",now));
     }

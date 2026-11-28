@@ -45,5 +45,25 @@ try{
  await page.evaluate(()=>{const state=__visibility.get();for(const task of state.customTasks)if(task.id!=='future-hidden')state.completed[task.id+':2026-11-04']=true;__visibility.set(state);TaskListApp.reloadFromNative();});check(await page.locator('#pt-list .tm-all-done').textContent()==='You’re all done! Get some rest. 🪻','The ordinary all-done message also has a period before the flower');check(await page.locator('#pt-progress').textContent().then(text=>!text.includes('hidden')),'The header omits the hidden count when no Today tasks are scheduled-hidden');for(const width of [360,390,650]){await page.setViewportSize({width,height:844});check(await page.locator('#pt-list .tm-all-done').evaluate(node=>{const range=document.createRange();range.selectNodeContents(node);const a=range.getBoundingClientRect();return getComputedStyle(node).textAlign==='left'&&Math.abs(a.x-node.getBoundingClientRect().x)<1;}),'The app all-done message is left-aligned at '+width+'px');}await page.setViewportSize({width:390,height:844});
  await page.evaluate(()=>TaskListApp.addTask());check(await dialog().getByRole('checkbox',{name:'Hide until before due time',exact:true}).isDisabled(),'Untimed tasks explain that a time is needed before enabling timed visibility');await dialog().getByRole('button',{name:'Cancel',exact:true}).click();
  await page.evaluate(()=>{__visibility.setClock('2026-11-05T04:59:59.500Z');TaskListApp.reloadFromNative();__visibility.setClock('2026-11-05T05:00:00Z');});await page.waitForFunction(()=>TaskListApp.debugSummary().today==='2026-11-05');check(await todayRow('future-hidden').count()===0&&await page.locator('#pt-list .tm-all-done').textContent()==='You’re done until 9:00 AM! Get some rest. 🪻','Midnight refresh advances the date and shows the new day’s next reveal time');
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Always show tasks on Wednesday',exact:true}).check();
+ await page.getByRole('button',{name:'Back to tasks',exact:true}).click();
+ check(await todayRow('future-hidden').count()===0,'A weekday exception does not reveal tasks on another weekday');
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Always show tasks on Thursday',exact:true}).check();
+ await page.getByRole('button',{name:'Back to tasks',exact:true}).click();
+ check(await todayRow('future-hidden').count()===1&&await page.evaluate(()=>__visibility.get().alwaysShowWeekdays.join()==='3,4'),
+  'Selected weekdays immediately reveal timed tasks and save the selection');
+ await page.evaluate(()=>TaskListApp.addTask());
+ await dialog().getByRole('textbox',{name:'Task',exact:true}).fill('Monthly second QA');
+ await dialog().getByRole('radio',{name:'Monthly',exact:true}).check();
+ const dayOfMonth=dialog().getByRole('combobox',{name:'Day of the month',exact:true});
+ check(await dayOfMonth.inputValue()==='1','Monthly frequency opens with the first of the month selected');
+ await dayOfMonth.selectOption('2');
+ await dialog().getByRole('button',{name:'Save task',exact:true}).click();
+ check(await page.evaluate(()=>{
+  const task=__visibility.get().customTasks.find(row=>row.title==='Monthly second QA');
+  return task?.repeat?.monthDay===2&&TasksSchedule.occurs(task,'2026-12-02')&&!TasksSchedule.occurs(task,'2026-12-01');
+ }),'The editor saves a task for the second day of each month');
  check(errors.length===0,'Visibility controls and reveal timers have no browser errors');console.log(JSON.stringify({passed,suite:'Task reveal timing and Show all'}));
 }finally{await browser.close();await fixture.close();}

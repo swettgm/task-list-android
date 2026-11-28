@@ -59,6 +59,22 @@ test('monthly recurrence clamps short months without drifting', () => {
   assert.equal(S.matches(t, '2026-02-28'), true); assert.equal(S.matches(t, '2026-03-28'), false);
   assert.equal(S.matches(t, '2026-03-31'), true); assert.equal(S.matches(t, '2026-04-30'), true);
 });
+test('a fixed monthly day is independent of the start date', () => {
+  const repeat={amount:1,unit:'month',start:'2026-01-20',monthDay:2};
+  assert.equal(S.describe({repeat}),'Monthly on the 2nd');
+  assert.equal(S.matches({repeat},'2026-01-02'),false);
+  assert.equal(S.matches({repeat},'2026-02-02'),true);
+  assert.equal(S.matches({repeat},'2026-02-20'),false);
+  const last={repeat:{...repeat,monthDay:31}};
+  assert.equal(S.matches(last,'2026-02-28'),true);
+  assert.equal(S.matches(last,'2026-03-31'),true);
+});
+test('only a selected display weekday bypasses timed hiding', () => {
+  const t={time:'12:00 PM',showBeforeMinutes:0};
+  assert.equal(S.showAt(t,'2026-11-04',[3]),null);
+  assert.ok(S.showAt(t,'2026-11-05',[3]));
+  assert.equal(S.showAt(t,'2026-11-04',[4],'2026-11-05'),null);
+});
 test('monthly recurrence uses February 29 in leap years', () => {
   assert.equal(S.matches(task(1, 'month', '2028-01-31'), '2028-02-29'), true);
   assert.equal(S.matches(task(1, 'month', '2028-01-31'), '2028-02-28'), false);

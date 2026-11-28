@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.100.14",
+    "date": "2026-11-28",
+    "changes": [
+      "Added Monthly frequency with a choice of day from the 1st to the 31st.",
+      "Added weekday exceptions in Settings → Task visibility for tasks that are hidden until a scheduled time."
+    ]
+  },
+  {
     "version": "0.100.13",
     "date": "2026-11-27",
     "changes": [

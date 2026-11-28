@@ -36,7 +36,12 @@
     const unit = typeof value.unit === 'string' ? value.unit.trim().toLowerCase().replace(/s$/, '') : '';
     const days = weekdays(value.weekdays);
     if (!amount || !['day', 'week', 'month', 'year'].includes(unit) || !parseDate(value.start) || !days) return null;
-    return { amount, unit, start: value.start, weekdays: days };
+    const repeat={ amount, unit, start: value.start, weekdays: days };
+    if(unit==='month'&&value.monthDay!==undefined){
+      if(!Number.isInteger(value.monthDay)||value.monthDay<1||value.monthDay>31)return null;
+      repeat.monthDay=value.monthDay;
+    }
+    return repeat;
   }
 
   function monthLength(year, month) {
@@ -66,7 +71,7 @@
     }
     if (repeat.unit === 'month') {
       const difference = (target.year - start.year) * 12 + target.month - start.month;
-      return difference % repeat.amount === 0 && target.day === Math.min(start.day, monthLength(target.year, target.month));
+      return difference % repeat.amount === 0 && target.day === Math.min(repeat.monthDay??start.day, monthLength(target.year, target.month));
     }
     const difference = target.year - start.year;
     return difference % repeat.amount === 0 && target.month === start.month
@@ -92,6 +97,7 @@
     const repeat = normalize(task.repeat);
     if (repeat) {
       const selected = repeat.weekdays;
+      if(repeat.unit==='month'&&repeat.amount===1&&repeat.monthDay)return 'Monthly on the '+ordinalLabel(repeat.monthDay);
       if (repeat.unit === 'day' && repeat.amount === 1) return selected.length ? weekdaysLabel(selected) : 'Daily';
       if (repeat.unit === 'week' && repeat.amount === 1 && selected.length) return weekdaysLabel(selected);
       const label = 'Every ' + (repeat.amount === 1 ? '' : repeat.amount + ' ') + repeat.unit + (repeat.amount === 1 ? '' : 's');
@@ -106,6 +112,11 @@
       ? task.recurrence.trim().replace(/^Daily\s*[,·:]\s*(?=\S)/i, '') : '';
   }
 
+  function ordinalLabel(day){
+    const last=day%10;
+    return day+(day>=11&&day<=13?'th':last===1?'st':last===2?'nd':last===3?'rd':'th');
+  }
+
   function today() {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
@@ -114,7 +125,11 @@
     task = task && typeof task === 'object' ? task : {};
     const fallback = parseDate(day) ? day : today();
     const repeat = normalize(task.repeat);
-    if (repeat) return { mode: repeat.unit === 'week' && repeat.amount === 1 && repeat.weekdays.length ? 'weekdays' : 'repeat', ...repeat };
+    if (repeat) {
+      const mode=repeat.unit==='month'&&repeat.amount===1&&repeat.monthDay?'monthly':
+        repeat.unit==='week'&&repeat.amount===1&&repeat.weekdays.length?'weekdays':'repeat';
+      return { mode, ...repeat };
+    }
     if (parseDate(task.weekendCycleStart)) return { mode: 'repeat', amount: 2, unit: 'week', start: task.weekendCycleStart, weekdays: [0, 6] };
     const interval = validAmount(task.intervalDays);
     if (interval) return { mode: 'repeat', amount: interval, unit: 'day', start: parseDate(task.intervalStart) ? task.intervalStart : fallback, weekdays: [] };
@@ -143,13 +158,14 @@
   function nextWeekend(day){const date=parseDate(day);return addDay(day,(5-date.weekday+7)%7||7);}
   const taskClock=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   function clockWall(epoch){const parts=Object.fromEntries(taskClock.formatToParts(new Date(epoch)).filter(part=>part.type!=='literal').map(part=>[part.type,Number(part.value)]));const date=new Date(0);date.setUTCFullYear(parts.year,parts.month-1,parts.day);date.setUTCHours(parts.hour,parts.minute,parts.second,0);return date.getTime();}
-  function showAt(task,day){
+  function showAt(task,day,alwaysShowWeekdays,displayDay=day){
     if(!task||!Number.isInteger(task.showBeforeMinutes)||task.showBeforeMinutes<0||task.showBeforeMinutes>2147483647||!parseDate(day))return null;
+    if(Array.isArray(alwaysShowWeekdays)&&alwaysShowWeekdays.includes(parseDate(displayDay)?.weekday))return null;
     const match=/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i.exec(String(task.time||'').trim());if(!match)return null;let hour=Number(match[1]),minute=Number(match[2]);if(minute>59||hour>23||match[3]&&(hour<1||hour>12))return null;if(match[3])hour=hour%12+(/pm/i.test(match[3])?12:0);
     const wallDate=new Date(day+'T00:00:00Z');wallDate.setUTCHours(hour,minute,0,0);const wall=wallDate.getTime(),offsets=new Set([wall-86400000,wall+86400000].map(epoch=>clockWall(epoch)-epoch)),candidates=[...offsets].map(offset=>wall-offset),exact=candidates.filter(epoch=>clockWall(epoch)===wall);
     // Match java.time: earlier offset during a repeated hour; shift forward over a missing hour.
     const due=exact.length?Math.min(...exact):Math.max(...candidates);return due-task.showBeforeMinutes*60000;
   }
   function isVisible(task,day,now=Date.now()){const at=showAt(task,day);return at===null||now>=at;}
-  global.TasksSchedule = Object.freeze({ matches, describe, fromTask, normalize, weekdaysLabel,occurs,weekendOpening,nextWeekend,showAt,isVisible,repeating,chosenDate });
+  global.TasksSchedule = Object.freeze({ matches, describe, fromTask, normalize, weekdaysLabel,ordinalLabel,occurs,weekendOpening,nextWeekend,showAt,isVisible,repeating,chosenDate });
 })(typeof window === 'object' ? window : globalThis);
