@@ -111,11 +111,13 @@ try{
   const [fade]=line.parentElement.getAnimations();
   const frames=animation?.effect.getKeyframes();
   const fadeFrames=fade?.effect.getKeyframes();
-  return width>available&&animation?.effect.getTiming().duration===2400+offset*1000/16&&
+  const duration=2400+offset*1000/18;
+  return width>available&&animation?.effect.getTiming().duration===duration&&
    animation.startTime===start&&fade?.startTime===start&&
    frames[2].transform==='translateX(-'+offset+'px)'&&line.dataset.repeat===line.textContent&&
    getComputedStyle(line,'::after').left===offset+'px'&&fadeFrames[1]['--spotify-left-fade']==='0px'&&
-   fadeFrames[1].offset===frames[1].offset&&fadeFrames[2].offset>frames[1].offset&&fadeFrames[2]['--spotify-left-fade']==='10px';
+   fadeFrames[1].offset===frames[1].offset&&fadeFrames[2].offset>frames[1].offset&&fadeFrames[2]['--spotify-left-fade']==='10px'&&
+   fadeFrames[4].offset===1-1000/duration&&fadeFrames[4]['--spotify-left-fade']==='0px'&&fadeFrames[5]['--spotify-left-fade']==='0px';
   });
  }),'Long music labels share a cycle and fade in gradually after the pause');
  check(await page.locator('#spotify-title .spotify-line').evaluate(line=>{

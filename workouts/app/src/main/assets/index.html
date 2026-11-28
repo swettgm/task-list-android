@@ -1443,6 +1443,7 @@ function settingsChangelog(){
  const changelog=el('details','settings-changelog');
  changelog.append(disclosureSummary('Changelog'));
  const releases=[
+  ['1.0.59',['The music marquee scrolls slightly faster and clears the left edge before each loop returns to the start.']],
   ['1.0.58',['Synchronized the Spotify marquee and smoothed the edge fade. Play and pause update on tap, and the stopwatch toggles the rest timer.','Kept the background gradient anchored while the keyboard is open.']],
   ['1.0.57',['The music marquee pauses longer with a crisp left edge and restarts both lines when the song changes.']],
   ['1.0.56',['Long song titles and artist names fade at the edges and scroll in a continuous loop.']],
@@ -1904,7 +1905,9 @@ function layoutSpotifyMarquee(){
   return available>0&&width>available&&!spotifyReducedMotion.matches?width:0;
  });
  if(spotifyLines.every((line,index)=>line.length===widths[index]))return;
- const pause=2400,fadeTime=400,offset=Math.max(...widths)+36,duration=pause+offset*1000/16;
+ const pause=2400,fadeTime=400,offset=Math.max(...widths)+36,speed=18,duration=pause+offset*1000/speed;
+ // Clear the left fade during the gap, before the next copy reaches that edge.
+ const clearLeft=1-1000/duration;
  const hold=pause/duration,timing={duration,iterations:Infinity},start=document.timeline.currentTime;
  for(const [index,line] of spotifyLines.entries()){
   const width=widths[index];
@@ -1924,7 +1927,8 @@ function layoutSpotifyMarquee(){
    {'--spotify-left-fade':'0px',offset:0},
    {'--spotify-left-fade':'0px',offset:hold,easing:'ease-in-out'},
    {'--spotify-left-fade':'10px',offset:(pause+fadeTime)/duration},
-   {'--spotify-left-fade':'10px',offset:1-fadeTime/duration,easing:'ease-in-out'},
+   {'--spotify-left-fade':'10px',offset:clearLeft-fadeTime/duration,easing:'ease-in-out'},
+   {'--spotify-left-fade':'0px',offset:clearLeft},
    {'--spotify-left-fade':'0px',offset:1}
   ],timing);
   if(start!==null)line.animation.startTime=line.fade.startTime=start;
